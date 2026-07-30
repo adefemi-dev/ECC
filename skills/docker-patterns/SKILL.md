@@ -363,6 +363,16 @@ node skills/docker-patterns/scripts/open-interactive.js \
   --terminal wezterm
 ```
 
+Append `--` and an argument array to launch a requested interactive command instead of the default Bash shell:
+
+```bash
+node skills/docker-patterns/scripts/open-interactive.js \
+  --container ecc-clean-user \
+  --workdir /workspace/my-project \
+  --terminal wezterm \
+  -- claude
+```
+
 Preview the shell-free launch plan without opening a window:
 
 ```bash

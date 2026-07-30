@@ -170,5 +170,29 @@ test('opens an existing container in a visible WezTerm PTY without a shell', () 
   assert.doesNotMatch(launcher, /\beval\b|execSync\(/);
 });
 
+test('passes an optional interactive command as argument-array entries', () => {
+  const result = spawnSync(process.execPath, [
+    files.interactiveLauncher,
+    '--container', 'ecc-clean-user',
+    '--terminal', 'wezterm',
+    '--dry-run',
+    '--json',
+    '--',
+    'node',
+    '-p',
+    'process.stdin.isTTY',
+  ], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.strictEqual(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepStrictEqual(plan.args.slice(-3), [
+    'node',
+    '-p',
+    'process.stdin.isTTY',
+  ]);
+});
+
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}`);
 process.exit(failed > 0 ? 1 : 0);

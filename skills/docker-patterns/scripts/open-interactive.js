@@ -19,12 +19,14 @@ Options:
   --terminal <name>   Host terminal application (default: ECC_TERMINAL or wezterm).
   --dry-run           Print the launch plan without opening a window.
   --json              Emit the launch plan as JSON.
+  -- <command> [...]  Run a command in the PTY instead of the default bash shell.
   --help, -h          Show this help.
 `);
 }
 
 function parseArgs(argv) {
   const options = {
+    command: ['bash'],
     container: undefined,
     dryRun: false,
     json: false,
@@ -34,7 +36,14 @@ function parseArgs(argv) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (['--container', '--terminal', '--workdir'].includes(argument)) {
+    if (argument === '--') {
+      const command = argv.slice(index + 1);
+      if (command.length === 0) {
+        throw new Error('-- requires a command.');
+      }
+      options.command = command;
+      break;
+    } else if (['--container', '--terminal', '--workdir'].includes(argument)) {
       const value = argv[index + 1];
       if (!value || value.startsWith('--')) {
         throw new Error(`Missing value for ${argument}`);
@@ -85,7 +94,7 @@ function buildLaunchPlan(options) {
       '-w',
       options.workdir,
       options.container,
-      'bash',
+      ...options.command,
     ],
     container: options.container,
     terminal: options.terminal,
