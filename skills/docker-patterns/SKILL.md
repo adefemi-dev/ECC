@@ -1,6 +1,6 @@
 ---
 name: docker-patterns
-description: Docker and Docker Compose patterns for local development, hardened CLI installer harnesses, container security, networking, volumes, and multi-service orchestration. Use when creating or reviewing Dockerfiles and Compose services, testing installers across Linux distributions, or planning accurate native macOS and Windows validation.
+description: Docker and Docker Compose patterns for local development, hardened CLI installer harnesses, interactive PTY and visible host-terminal testing, container security, networking, volumes, and multi-service orchestration. Use when creating or reviewing Dockerfiles and Compose services, testing installers or terminal wizards across Linux distributions, opening a container in a preferred terminal, or planning accurate native macOS and Windows validation.
 ---
 
 # Docker Patterns
@@ -329,6 +329,51 @@ docker compose -p ecc-plugin-ubuntu-test \
   -f docker/plugin-setup/compose.yaml \
   run --rm -T real-cli-ubuntu dry-run
 ```
+
+### Preserve Interactive Terminal Behavior
+
+Treat installer wizards and full-screen CLIs as PTY-dependent user journeys:
+
+- Use both stdin and a pseudo-terminal: `docker run -it` or `docker exec -it`.
+- Do not use Compose `-T` for an interactive journey; `-T` disables pseudo-TTY allocation and is appropriate only for automation.
+- Test the public wrapper command, not only its inner script. A wrapper can accidentally replace inherited terminal streams with pipes.
+- Assert `process.stdin.isTTY` and `process.stdout.isTTY` inside the container before diagnosing the application.
+- Keep writable `tmpfs` mounts owned by the container user. For UID/GID 1000, include `uid=1000,gid=1000` instead of repairing permissions after launch.
+- Add a real pseudo-terminal regression test for any CLI that branches on `isTTY`; do not rely only on mocked stream flags.
+
+```bash
+docker run --rm -it \
+  --tmpfs /tmp:rw,exec,size=512m,mode=1777 \
+  --tmpfs /workspace:rw,size=1g,uid=1000,gid=1000,mode=0755 \
+  -w /workspace \
+  ecc-plugin-setup:ubuntu bash
+
+docker exec -it -w /workspace/my-project ecc-clean-user \
+  node -p 'JSON.stringify({stdin: process.stdin.isTTY, stdout: process.stdout.isTTY})'
+```
+
+### Open a Visible Host Terminal
+
+Make visible terminal handoff opt-in so CI and background automation never open GUI windows. Honor the user's preferred terminal application; use the repository launcher for WezTerm:
+
+```bash
+node skills/docker-patterns/scripts/open-interactive.js \
+  --container ecc-clean-user \
+  --workdir /workspace/my-project \
+  --terminal wezterm
+```
+
+Preview the shell-free launch plan without opening a window:
+
+```bash
+node skills/docker-patterns/scripts/open-interactive.js \
+  --container ecc-clean-user \
+  --terminal wezterm \
+  --dry-run \
+  --json
+```
+
+The launcher opens WezTerm with `docker exec -it`, preserving the PTY while keeping container names and paths as validated argument-array entries. When the requested terminal is unsupported, return an actionable command instead of silently falling back to a different app.
 
 Run the same focused suite natively on the host:
 

@@ -70,5 +70,15 @@ test('provides a repeatable build, run, inspect, and cleanup sequence', () => {
   assert.match(skill, /down --remove-orphans/);
 });
 
+test('requires real PTYs and supports visible host-terminal handoff', () => {
+  assert.match(skill, /-it/);
+  assert.match(skill, /-T.*disabl|disabl.*-T/is);
+  assert.match(skill, /process\.stdin\.isTTY/);
+  assert.match(skill, /open-interactive\.js/);
+  assert.match(skill, /WezTerm/i);
+  assert.match(skill, /uid=1000.*gid=1000/is);
+  assert.match(skill, /visible.*terminal.*opt-in/is);
+});
+
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}`);
 process.exit(failed > 0 ? 1 : 0);

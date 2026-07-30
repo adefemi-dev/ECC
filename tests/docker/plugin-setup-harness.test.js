@@ -3,6 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const repoRoot = path.join(__dirname, '..', '..');
 const harnessRoot = path.join(repoRoot, 'docker', 'plugin-setup');
@@ -18,6 +19,13 @@ const files = {
     'package.json'
   ),
   fixtureRunner: path.join(harnessRoot, 'run-fixture-tests.sh'),
+  interactiveLauncher: path.join(
+    repoRoot,
+    'skills',
+    'docker-patterns',
+    'scripts',
+    'open-interactive.js'
+  ),
   packageJson: path.join(repoRoot, 'package.json'),
   platformRunner: path.join(harnessRoot, 'run-platform-tests.js'),
   realRunner: path.join(harnessRoot, 'run-real-cli.sh'),
@@ -129,6 +137,37 @@ test('uses one shell-free focused runner across Linux, macOS, and Windows', () =
   assert.match(platformRunner, /tests\/lib\/claude-scope-migration\.test\.js/);
   assert.match(platformRunner, /tests\/scripts\/setup\.test\.js/);
   assert.doesNotMatch(platformRunner, /\beval\b|execSync\(/);
+});
+
+test('opens an existing container in a visible WezTerm PTY without a shell', () => {
+  const result = spawnSync(process.execPath, [
+    files.interactiveLauncher,
+    '--container', 'ecc-clean-user',
+    '--workdir', '/workspace/my-project',
+    '--terminal', 'wezterm',
+    '--dry-run',
+    '--json',
+  ], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.strictEqual(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.strictEqual(plan.command, 'wezterm');
+  assert.deepStrictEqual(plan.args.slice(-7), [
+    'docker',
+    'exec',
+    '-it',
+    '-w',
+    '/workspace/my-project',
+    'ecc-clean-user',
+    'bash',
+  ]);
+
+  const launcher = read(files.interactiveLauncher);
+  assert.match(launcher, /spawnSync\(/);
+  assert.match(launcher, /shell:\s*false/);
+  assert.doesNotMatch(launcher, /\beval\b|execSync\(/);
 });
 
 console.log(`\nResults: Passed: ${passed}, Failed: ${failed}`);
