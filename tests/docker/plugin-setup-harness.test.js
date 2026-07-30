@@ -154,6 +154,12 @@ test('opens an existing container in a visible WezTerm PTY without a shell', () 
   assert.strictEqual(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
   assert.strictEqual(plan.command, 'wezterm');
+  assert.deepStrictEqual(plan.args.slice(0, 3), [
+    'cli',
+    'spawn',
+    '--new-window',
+  ]);
+  assert.deepStrictEqual(plan.fallbackArgs.slice(0, 1), ['start']);
   assert.deepStrictEqual(plan.args.slice(-7), [
     'docker',
     'exec',

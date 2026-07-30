@@ -81,20 +81,32 @@ function parseArgs(argv) {
 }
 
 function buildLaunchPlan(options) {
+  const containerArgs = [
+    'docker',
+    'exec',
+    '-it',
+    '-w',
+    options.workdir,
+    options.container,
+    ...options.command,
+  ];
   return {
     command: 'wezterm',
     args: [
+      'cli',
+      'spawn',
+      '--new-window',
+      '--cwd',
+      hostCwd,
+      '--',
+      ...containerArgs,
+    ],
+    fallbackArgs: [
       'start',
       '--cwd',
       hostCwd,
       '--',
-      'docker',
-      'exec',
-      '-it',
-      '-w',
-      options.workdir,
-      options.container,
-      ...options.command,
+      ...containerArgs,
     ],
     container: options.container,
     terminal: options.terminal,
@@ -141,7 +153,15 @@ function launch(plan) {
     throw new Error(`Unable to run WezTerm (status ${probe.status}).`);
   }
 
-  const child = spawn(plan.command, plan.args, {
+  const muxResult = spawnSync(plan.command, plan.args, {
+    encoding: 'utf8',
+    shell: false,
+  });
+  if (!muxResult.error && muxResult.status === 0) {
+    return;
+  }
+
+  const child = spawn(plan.command, plan.fallbackArgs, {
     cwd: hostCwd,
     detached: true,
     shell: false,
