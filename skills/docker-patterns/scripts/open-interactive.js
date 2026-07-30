@@ -2,7 +2,7 @@
 
 'use strict';
 
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const hostCwd = process.cwd();
 
@@ -130,17 +130,24 @@ function assertContainerIsRunning(container) {
 }
 
 function launch(plan) {
-  const result = spawnSync(plan.command, plan.args, {
-    cwd: hostCwd,
+  const probe = spawnSync(plan.command, ['--version'], {
+    encoding: 'utf8',
     shell: false,
-    stdio: 'inherit',
   });
-  if (result.error) {
-    throw new Error(`Unable to open WezTerm: ${result.error.message}`);
+  if (probe.error) {
+    throw new Error(`Unable to find WezTerm: ${probe.error.message}`);
   }
-  if (result.status !== 0) {
-    throw new Error(`WezTerm exited with status ${result.status}.`);
+  if (probe.status !== 0) {
+    throw new Error(`Unable to run WezTerm (status ${probe.status}).`);
   }
+
+  const child = spawn(plan.command, plan.args, {
+    cwd: hostCwd,
+    detached: true,
+    shell: false,
+    stdio: 'ignore',
+  });
+  child.unref();
 }
 
 function main() {

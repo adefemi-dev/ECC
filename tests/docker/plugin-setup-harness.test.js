@@ -165,7 +165,10 @@ test('opens an existing container in a visible WezTerm PTY without a shell', () 
   ]);
 
   const launcher = read(files.interactiveLauncher);
-  assert.match(launcher, /spawnSync\(/);
+  assert.match(launcher, /spawn\(/);
+  assert.match(launcher, /detached:\s*true/);
+  assert.match(launcher, /stdio:\s*'ignore'/);
+  assert.match(launcher, /\.unref\(\)/);
   assert.match(launcher, /shell:\s*false/);
   assert.doesNotMatch(launcher, /\beval\b|execSync\(/);
 });
