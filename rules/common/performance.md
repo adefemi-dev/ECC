@@ -2,12 +2,12 @@
 
 ## Model Selection Strategy
 
-**Haiku** (90% of Sonnet capability, 3x cost savings):
+**Haiku** (lowest cost and latency):
 - Lightweight agents with frequent invocation
 - Pair programming and code generation
 - Worker agents in multi-agent systems
 
-**Sonnet** (Best coding model):
+**Sonnet** (balance of capability and cost):
 - Main development work
 - Orchestrating multi-agent workflows
 - Complex coding tasks
@@ -32,7 +32,7 @@ Lower context sensitivity tasks:
 
 ## Extended Thinking + Plan Mode
 
-Extended thinking is enabled by default, reserving up to 31,999 tokens for internal reasoning.
+Extended thinking is enabled by default. Models with adaptive thinking decide how much to think; control depth with the effort level.
 
 Control extended thinking via:
 - **Toggle**: Option+T (macOS) / Alt+T (Windows/Linux)
@@ -43,8 +43,7 @@ Control extended thinking via:
 For complex tasks requiring deep reasoning:
 1. Ensure extended thinking is enabled (on by default)
 2. Enable **Plan Mode** for structured approach
-3. Use multiple critique rounds for thorough analysis
-4. Use split role sub-agents for diverse perspectives
+3. Use split role sub-agents only for large, independent tracks
 
 ## Build Troubleshooting
 

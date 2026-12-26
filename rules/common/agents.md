@@ -28,17 +28,17 @@ No user prompt needed:
 
 ## Parallel Task Execution
 
-ALWAYS use parallel Task execution for independent operations:
+Delegate when tracks are independent and each is large enough to repay an agent re-reading its context, such as a wide investigation across unrelated modules. Do work directly when it takes a handful of tool calls. When you do launch several agents, start them in one message so they run concurrently:
 
 ```markdown
-# GOOD: Parallel execution
+# Worth parallel agents: three sizeable, independent tracks
 Launch 3 agents in parallel:
 1. Agent 1: Security analysis of auth module
 2. Agent 2: Performance review of cache system
 3. Agent 3: Type checking of utilities
 
-# BAD: Sequential when unnecessary
-First agent 1, then agent 2, then agent 3
+# Not worth agents: one modest job split into pieces
+Do it directly instead
 ```
 
 ## Delegation Completion Contract
