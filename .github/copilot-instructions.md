@@ -34,7 +34,7 @@ update(original, field, value)
 ### File Organization
 - Prefer many small focused files over large ones (200–400 lines typical, 800 max).
 - Organize by feature/domain, not by type.
-- Extract helpers when a file exceeds 200 lines.
+- Extract helpers when a file grows past 400 lines or mixes responsibilities.
 
 ### Error Handling
 - Handle errors explicitly at every level — never swallow silently.
