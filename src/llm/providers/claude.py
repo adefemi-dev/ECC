@@ -84,8 +84,9 @@ class ClaudeProvider(LLMProvider):
                 ]
             if input.tools:
                 params["tools"] = [tool.to_anthropic_tool() for tool in input.tools]
-            if not _uses_adaptive_thinking_only(model):
-                params["temperature"] = input.temperature
+            if input.temperature != 1.0 and not _uses_adaptive_thinking_only(model):
+                # The SDK dropped this argument in 1.0; the API still takes it for these models.
+                params["extra_body"] = {"temperature": input.temperature}
             if _uses_adaptive_thinking_only(model):
                 params["thinking"] = {"type": "adaptive"}
 

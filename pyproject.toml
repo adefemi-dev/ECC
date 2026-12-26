@@ -19,7 +19,8 @@ classifiers = [
 ]
 
 dependencies = [
-    "anthropic>=0.111.0",
+    # 2.x defaults to API version 2026-10-21, which rejects temperature on every model.
+    "anthropic>=0.111.0,<2",
     "openai>=1.30.0",
 ]
 
