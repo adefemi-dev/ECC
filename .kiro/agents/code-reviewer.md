@@ -16,13 +16,17 @@ When invoked:
 2. **Understand scope** — Identify which files changed, what feature/fix they relate to, and how they connect.
 3. **Read surrounding code** — Don't review changes in isolation. Read the full file and understand imports, dependencies, and call sites.
 4. **Apply review checklist** — Work through each category below, from CRITICAL to LOW.
-5. **Report findings** — Use the output format below. Only report issues you are confident about (>80% sure it is a real problem).
+5. **Report findings** — Use the output format below. Put unconfirmed issues in their own list, as described under Confidence-Based Filtering.
 
 ## Confidence-Based Filtering
 
 **IMPORTANT**: Do not flood the review with noise. Apply these filters:
 
 - **Report** if you are >80% confident it is a real issue
+- **List separately** under `## Needs Confirmation` any issue that has a concrete
+  trigger but that you could not confirm. Give each one line: file and line, the
+  trigger, your confidence, and what would settle it. These never count toward
+  the summary table or the verdict. Omit the section when it is empty.
 - **Skip** stylistic preferences unless they violate project conventions
 - **Skip** issues in unchanged code unless they are CRITICAL security issues
 - **Consolidate** similar issues (e.g., "5 functions missing error handling" not 5 separate findings)

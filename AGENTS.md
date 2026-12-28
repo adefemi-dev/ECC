@@ -62,6 +62,8 @@ Use agents proactively without user prompt:
 
 Use parallel execution for independent operations — launch multiple agents simultaneously.
 
+A command that says to run inline, such as `/plan`, takes precedence over this list while it runs.
+
 ## Security Guidelines
 
 **Before ANY commit:**

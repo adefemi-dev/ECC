@@ -39,7 +39,7 @@ def select_model(
         return force_model
     if text_length >= _SONNET_TEXT_THRESHOLD or item_count >= _SONNET_ITEM_THRESHOLD:
         return MODEL_SONNET  # Complex task
-    return MODEL_HAIKU  # Simple task (3-4x cheaper)
+    return MODEL_HAIKU  # Simple task (3x cheaper)
 ```
 
 ### 2. Immutable Cost Tracking
@@ -152,13 +152,13 @@ def process(text: str, config: Config, tracker: CostTracker) -> tuple[Result, Co
     return parse_result(response), tracker
 ```
 
-## Pricing Reference (2025-2026)
+## Pricing Reference (checked December 2026; confirm before budgeting)
 
 | Model | Input ($/1M tokens) | Output ($/1M tokens) | Relative Cost |
 |-------|---------------------|----------------------|---------------|
-| Haiku 4.5 | $0.80 | $4.00 | 1x |
-| Sonnet 4.6 | $3.00 | $15.00 | ~4x |
-| Opus 4.5 | $15.00 | $75.00 | ~19x |
+| Haiku 4.5 | $1.00 | $5.00 | 1x |
+| Sonnet 4.6 | $3.00 | $15.00 | 3x |
+| Opus 5.6 | $4.00 | $20.00 | 4x |
 
 ## Best Practices
 

@@ -53,7 +53,7 @@ Read changed files fully. Apply the review checklist below, checking surrounding
 
 ### Step 4: Report Findings
 
-Use the output format below. Only report issues with >80% confidence.
+Use the output format below for issues you are >80% confident about. List any other issue that has a concrete trigger under `## Needs Confirmation`, one line each, with your confidence and what would settle it. Those do not affect the verdict.
 
 ## Review Checklist
 

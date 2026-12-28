@@ -149,3 +149,33 @@ def test_generate_without_system_does_not_set_system_or_cache_control() -> None:
     params = provider.client.messages.last_params
     assert "cache_control" not in params
     assert "system" not in params
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("model", "temperature", "sent"),
+    [
+        ("claude-sonnet-4-6", 0.2, 0.2),
+        ("claude-sonnet-4-6", 1.0, None),
+        ("claude-haiku-4-5-20251001", 0.2, 0.2),
+        ("claude-opus-4-8", 0.2, None),
+        ("claude-opus-5-6", 0.2, None),
+        ("claude-fable-5", 0.2, None),
+    ],
+)
+def test_generate_sends_temperature_only_where_accepted(
+    model: str, temperature: float, sent: float | None
+) -> None:
+    provider = make_provider(make_response([SimpleNamespace(type="text", text="ok")]))
+
+    provider.generate(
+        LLMInput(
+            messages=[Message(role=Role.USER, content="Hi")],
+            model=model,
+            temperature=temperature,
+        )
+    )
+
+    params = provider.client.messages.last_params
+    assert params.get("extra_body", {}).get("temperature") == sent
+    assert "temperature" not in params

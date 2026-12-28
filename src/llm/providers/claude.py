@@ -16,11 +16,17 @@ from llm.core.interface import (
 from llm.core.types import LLMInput, LLMOutput, ModelInfo, ProviderType, Role, ToolCall
 
 _DEFAULT_MODEL = "claude-sonnet-4-6"
-_OPUS_ADAPTIVE_ONLY_PREFIXES = ("claude-opus-4-7", "claude-opus-4-8")
+# Older models that still accept a sampling temperature; newer ones reject it.
+_SAMPLING_MODEL_PREFIXES = (
+    "claude-opus-4-5",
+    "claude-opus-4-6",
+    "claude-sonnet-4-6",
+    "claude-haiku-4-5",
+)
 
 
 def _uses_adaptive_thinking_only(model: str) -> bool:
-    return any(model.startswith(prefix) for prefix in _OPUS_ADAPTIVE_ONLY_PREFIXES)
+    return not model.startswith(_SAMPLING_MODEL_PREFIXES)
 
 
 class ClaudeProvider(LLMProvider):
@@ -78,8 +84,9 @@ class ClaudeProvider(LLMProvider):
                 ]
             if input.tools:
                 params["tools"] = [tool.to_anthropic_tool() for tool in input.tools]
-            if not _uses_adaptive_thinking_only(model):
-                params["temperature"] = input.temperature
+            if input.temperature != 1.0 and not _uses_adaptive_thinking_only(model):
+                # The SDK dropped this argument in 1.0; the API still takes it for these models.
+                params["extra_body"] = {"temperature": input.temperature}
             if _uses_adaptive_thinking_only(model):
                 params["thinking"] = {"type": "adaptive"}
 

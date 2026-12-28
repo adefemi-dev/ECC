@@ -33,7 +33,7 @@ The project is organized into several core components:
 
 - **agents/** - Specialized subagents for delegation (planner, code-reviewer, tdd-guide, etc.)
 - **skills/** - Workflow definitions and domain knowledge (coding standards, patterns, testing)
-- **commands/** - Slash commands invoked by users (/tdd, /plan, /e2e, etc.)
+- **commands/** - Slash commands invoked by users (/plan, /code-review, /build-fix, etc.)
 - **hooks/** - Trigger-based automations (session persistence, pre/post-tool hooks)
 - **rules/** - Always-follow guidelines (security, coding style, testing requirements)
 - **mcp-configs/** - MCP server configurations for external integrations
@@ -42,9 +42,7 @@ The project is organized into several core components:
 
 ## Key Commands
 
-- `/tdd` - Test-driven development workflow
 - `/plan` - Implementation planning
-- `/e2e` - Generate and run E2E tests
 - `/code-review` - Quality review
 - `/build-fix` - Fix build errors
 - `/learn` - Extract patterns from sessions
@@ -75,8 +73,6 @@ Use the following skills when working on related files:
 
 | File(s) | Skill |
 |---------|-------|
-| `README.md` | `/readme` |
-| `.github/workflows/*.yml` | `/ci-workflow` |
 | `*.tsx`, `*.jsx`, `components/**` | `react-patterns`, `react-testing` — for React-specific work invoke `/react-review`, `/react-build`, `/react-test` |
 
 When spawning subagents, always pass conventions from the respective skill into the agent's prompt.

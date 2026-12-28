@@ -127,7 +127,7 @@ This project uses **hybrid** module organization.
 
 | Element | Convention |
 |---------|------------|
-| Files | camelCase |
+| Files | lowercase-with-hyphens |
 | Functions | camelCase |
 | Classes | PascalCase |
 | Constants | SCREAMING_SNAKE_CASE |
@@ -428,7 +428,7 @@ Based on analysis of the codebase, follow these practices:
 
 - Use conventional commit format (feat:, fix:, etc.)
 - Follow *.test.js naming pattern
-- Use camelCase for file names
+- Use lowercase, hyphenated file names
 - Prefer mixed exports
 
 ### Don't
